@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dukaan POS, Stock &amp; Udhar Khata v2</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c687a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --border: #dce2ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .shop-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shop-name-input {
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .shop-name-input:hover,
+    .shop-name-input:focus {
+      border-color: var(--border);
+      background: #f9fafb;
+      outline: none;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      background: #dcfce7;
+      color: var(--success);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 950px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid #edf0f5;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .low-stock {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .tag-cash {
+      background: #dcfce7;
+      color: var(--success);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .tag-udhar {
+      background: #fef3c7;
+      color: var(--warning);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .total-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .receipt {
+      display: none;
+      background: #fff;
+      padding: 20px;
+      max-width: 380px;
+      margin: 0 auto;
+      border: 1px dashed #333;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .receipt, .receipt * {
+        visibility: visible;
+      }
+      .receipt {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="shop-title-wrap">
+        <input id="shopName" class="shop-name-input" type="text" value="Al-Madina General Store" title="Click to edit shop name" />
+        <span class="badge">v2.0 • Auto-Saved Offline</span>
+      </div>
+      <div class="actions" style="margin-top: 0;">
+        <button class="btn-outline btn-sm" onclick="exportData()">Backup JSON</button>
+        <button class="btn-outline btn-sm" onclick="document.getElementById('importFile').click()">Restore Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="btn-danger btn-sm" onclick="clearAllData()">Reset All</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Today's Total Bills</div>
+        <div class="stat-value" id="statTodaySales">Rs. 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Pending Udhar</div>
+        <div class="stat-value" id="statTotalUdhar" style="color: var(--warning);">Rs. 0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Stock Items</div>
+        <div class="stat-value" id="statProducts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Low Stock (&le; 5)</div>
+        <div class="stat-value" id="statLowStock" style="color: var(--danger);">0</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div>
+        <!-- Add / Update Product -->
+        <div class="card">
+          <h2>Add or Update Stock Item</h2>
+          <div class="form-row">
+            <div>
+              <label for="pName">Item Name</label>
+              <input type="text" id="pName" placeholder="e.g. Sugar 1kg" />
+            </div>
+            <div>
+              <label for="pPrice">Price (Rs.)</label>
+              <input type="number" id="pPrice" placeholder="160" min="1" />
+            </div>
+            <div>
+              <label for="pStock">Stock Qty</label>
+              <input type="number" id="pStock" placeholder="25" min="0" />
+            </div>
+          </div>
+          <button class="btn-primary" onclick="saveProduct()">Save to Stock</button>
+        </div>
+
+        <!-- Stock Inventory Table -->
+        <div class="card">
+          <h2>Stock Inventory</h2>
+          <input type="text" id="searchStock" placeholder="Search item in stock..." oninput="renderProducts()" />
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Rate</th>
+                <th>Stock</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Udhar / Khata Ledger -->
+        <div class="card">
+          <h2>Udhar / Khata Register</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Balance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="udharTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <!-- Billing / POS -->
+        <div class="card">
+          <h2>Customer Bill (POS)</h2>
+          <div class="form-row">
+            <div>
+              <label for="customerName">Customer Name</label>
+              <input type="text" id="customerName" placeholder="Required if Udhar" />
+            </div>
+            <div>
+              <label for="paymentType">Payment Type</label>
+              <select id="paymentType" onchange="updateBillingSummary()">
+                <option value="Cash">Cash (Naqad)</option>
+                <option value="Udhar">Udhar (Khata)</option>
+              </select>
+            </div>
+            <div>
+              <label for="discountPercent">Discount (%)</label>
+              <input type="number" id="discountPercent" value="0" min="0" max="100" oninput="updateBillingSummary()" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div style="grid-column: span 2;">
+              <label for="billProductSelect">Select Item</label>
+              <select id="billProductSelect"></select>
+            </div>
+            <div>
+              <label for="billQty">Qty</label>
+              <input type="number" id="billQty" value="1" min="1" />
+            </div>
+          </div>
+          <button class="btn-success" onclick="addToCart()">+ Add Item to Bill</button>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartTableBody"></tbody>
+          </table>
+
+          <div class="summary-box">
+            <div class="summary-line">
+              <span>Subtotal:</span>
+              <span id="cartSubtotal">Rs. 0</span>
+            </div>
+            <div class="summary-line">
+              <span>Discount Amount:</span>
+              <span id="cartDiscountAmt" style="color: var(--success);">Rs. 0</span>
+            </div>
+            <div class="total-bar">
+              <span>Net Payable:</span>
+              <span id="cartTotal">Rs. 0</span>
+            </div>
+            <div id="cashChangeBox" style="margin-top: 10px;">
+              <label for="cashReceived">Cash Received (Rs.)</label>
+              <input type="number" id="cashReceived" placeholder="Enter cash given by customer" oninput="updateBillingSummary()" />
+              <div class="summary-line" style="margin-top: 8px; font-weight: 700;">
+                <span>Change / Wapsi:</span>
+                <span id="cashChange">Rs. 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" onclick="checkoutBill(false)">Save Bill</button>
+            <button class="btn-success" onclick="checkoutBill(true)">Save &amp; Print Receipt</button>
+            <button class="btn-outline" onclick="clearCart()">Clear Bill</button>
+          </div>
+        </div>
+
+        <!-- Recent Bills -->
+        <div class="card">
+          <h2>Recent Bills History (Click to Print)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Bill #</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Print</th>
+              </tr>
+            </thead>
+            <tbody id="salesHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Area -->
+  <div id="receipt" class="receipt">
+    <h3 id="rShopName" style="text-align:center; margin-bottom:4px;"></h3>
+    <p id="rMeta" style="text-align:center; font-size:0.8rem; margin-bottom:10px;"></p>
+    <hr />
+    <table style="margin-top:6px; font-size:0.82rem;">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Amt</th>
+        </tr>
+      </thead>
+      <tbody id="rItems"></tbody>
+    </table>
+    <hr />
+    <p id="rBreakdown" style="text-align:right; font-size:0.82rem; margin-top:6px;"></p>
+    <p id="rTotal" style="text-align:right; font-weight:700; margin-top:4px;"></p>
+    <p style="text-align:center; font-size:0.78rem; margin-top:12px;">Shukriya! Dobara tashreef layein.</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dukaan_pos_v2";
+
+    let state = {
+      shopName: "Al-Madina General Store",
+      products: [
+        { id: 1, name: "Sugar (1kg)", price: 160, stock: 25 },
+        { id: 2, name: "Tea Pack (190g)", price: 420, stock: 12 },
+        { id: 3, name: "Washing Soap", price: 85, stock: 4 }
+      ],
+      sales: [],
+      udhar: {} // { "Customer Name": balanceAmount }
+    };
+
+    let cart = [];
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = {
+            ...state,
+            ...parsed,
+            udhar: parsed.udhar && typeof parsed.udhar === "object" ? parsed.udhar : {}
+          };
+        } catch (e) {
+          console.error("Failed to load saved data", e);
+        }
+      }
+      document.getElementById("shopName").value = state.shopName;
+    }
+
+    function saveState() {
+      state.shopName = document.getElementById("shopName").value.trim() || "My Dukaan";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    document.getElementById("shopName").addEventListener("change", saveState);
+
+    function getTodayDateStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function saveProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const price = parseFloat(document.getElementById("pPrice").value);
+      const stock = parseInt(document.getElementById("pStock").value, 10);
+
+      if (!name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
+        alert("Please enter valid item name, price, and stock quantity.");
+        return;
+      }
+
+      const existing = state.products.find(
+        (p) => p.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (existing) {
+        existing.price = price;
+        existing.stock = stock;
+      } else {
+        state.products.push({ id: Date.now(), name, price, stock });
+      }
+
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pStock").value = "";
+      saveState();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Delete this item from stock?")) return;
+      state.products = state.products.filter((p) => p.id !== id);
+      cart = cart.filter((c) => c.productId !== id);
+      saveState();
+      renderCart();
+    }
+
+    function quickFill(id) {
+      const p = state.products.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pStock").value = p.stock;
+      document.getElementById("pName").focus();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchStock").value.toLowerCase().trim();
+      const tbody = document.getElementById("productTableBody");
+      const select = document.getElementById("billProductSelect");
+
+      const filtered = state.products.filter((p) =>
+        p.name.toLowerCase().includes(query)
+      );
+
+      tbody.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (p) => `
+          <tr>
+            <td>${escapeHtml(p.name)}</td>
+            <td>Rs. ${p.price}</td>
+            <td class="${p.stock <= 5 ? "low-stock" : ""}">${p.stock}</td>
+            <td>
+              <button class="btn-outline btn-sm" onclick="quickFill(${p.id})">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteProduct(${p.id})">Del</button>
+            </td>
+          </tr>
+        `
+            )
+            .join("")
+        : `<tr><td colspan="4" style="color:var(--muted);">No items found.</td></tr>`;
+
+      const available = state.products.filter((p) => p.stock > 0);
+      select.innerHTML = available.length
+        ? available
+            .map(
+              (p) =>
+                `<option value="${p.id}">${escapeHtml(p.name)} — Rs. ${p.price} (${p.stock} left)</option>`
+            )
+            .join("")
+        : `<option value="">No stock available</option>`;
+    }
+
+    function addToCart() {
+      const productId = parseInt(document.getElementById("billProductSelect").value, 10);
+      const qty = parseInt(document.getElementById("billQty").value, 10);
+
+      if (!productId || isNaN(qty) || qty <= 0) {
+        alert("Select an item and valid quantity.");
+        return;
+      }
+
+      const product = state.products.find((p) => p.id === productId);
+      if (!product) return;
+
+      const existingInCart = cart.find((c) => c.productId === productId);
+      const currentQtyInCart = existingInCart ? existingInCart.qty : 0;
+
+      if (currentQtyInCart + qty > product.stock) {
+        alert(`Only ${product.stock} units available in stock.`);
+        return;
+      }
+
+      if (existingInCart) {
+        existingInCart.qty += qty;
+      } else {
+        cart.push({
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          qty
+        });
+      }
+
+      document.getElementById("billQty").value = 1;
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter((c) => c.productId !== productId);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById("customerName").value = "";
+      document.getElementById("paymentType").value = "Cash";
+      document.getElementById("discountPercent").value = 0;
+      document.getElementById("cashReceived").value = "";
+      renderCart();
+    }
+
+    function getCartCalculations() {
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      let discPct = parseFloat(document.getElementById("discountPercent").value) || 0;
+      if (discPct < 0) discPct = 0;
+      if (discPct > 100) discPct = 100;
+      const discountAmt = Math.round((subtotal * discPct) / 100);
+      const total = Math.max(0, subtotal - discountAmt);
+      return { subtotal, discPct, discountAmt, total };
+    }
+
+    function updateBillingSummary() {
+      const { subtotal, discountAmt, total } = getCartCalculations();
+      const paymentType = document.getElementById("paymentType").value;
+      const cashReceived = parseFloat(document.getElementById("cashReceived").value) || 0;
+      const change = paymentType === "Cash" && cashReceived > total ? cashReceived - total : 0;
+
+      document.getElementById("cartSubtotal").textContent = `Rs. ${subtotal}`;
+      document.getElementById("cartDiscountAmt").textContent = `Rs. ${discountAmt}`;
+      document.getElementById("cartTotal").textContent = `Rs. ${total}`;
+      document.getElementById("cashChangeBox").style.display =
+        paymentType === "Cash" ? "block" : "none";
+      document.getElementById("cashChange").textContent = `Rs. ${change}`;
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("cartTableBody");
+      tbody.innerHTML = cart.length
+        ? cart
+            .map((item) => `
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${item.qty}</td>
+            <td>Rs. ${item.price}</td>
+            <td>Rs. ${item.price * item.qty}</td>
+            <td><button class="btn-danger btn-sm" onclick="removeFromCart(${item.productId})">x</button></td>
+          </tr>
+        `)
+            .join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">Bill is empty.</td></tr>`;
+
+      updateBillingSummary();
+    }
+
+    function checkoutBill(shouldPrint) {
+      if (cart.length === 0) {
+        alert("Add at least one item to the bill first.");
+        return;
+      }
+
+      const customer = document.getElementById("customerName").value.trim();
+      const paymentType = document.getElementById("paymentType").value;
+
+      if (paymentType === "Udhar" && !customer) {
+        alert("Please enter Customer Name for Udhar / Khata bill.");
+        document.getElementById("customerName").focus();
+        return;
+      }
+
+      const { subtotal, discPct, discountAmt, total } = getCartCalculations();
+
+      for (const item of cart) {
+        const prod = state.products.find((p) => p.id === item.productId);
+        if (!prod || prod.stock < item.qty) {
+          alert(`Insufficient stock for ${item.name}.`);
+          return;
+        }
+      }
+
+      for (const item of cart) {
+        const prod = state.products.find((p) => p.id === item.productId);
+        prod.stock -= item.qty;
+      }
+
+      if (paymentType === "Udhar") {
+        state.udhar[customer] = (state.udhar[customer] || 0) + total;
+      }
+
+      const now = new Date();
+      const bill = {
+        id: state.sales.length + 101,
+        customer: customer || "Walk-in Customer",
+        paymentType,
+        subtotal,
+        discPct,
+        discountAmt,
+        total,
+        date: getTodayDateStr(),
+        time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        items: [...cart]
+      };
+
+      state.sales.unshift(bill);
+      saveState();
+
+      if (shouldPrint) {
+        printBillById(bill.id);
+      }
+
+      clearCart();
+    }
+
+    function printBillById(billId) {
+      const bill = state.sales.find((s) => s.id === billId);
+      if (!bill) return;
+
+      document.getElementById("rShopName").textContent = state.shopName;
+      document.getElementById("rMeta").textContent =
+        `Bill #${bill.id} | ${bill.customer} (${bill.paymentType}) | ${bill.date} ${bill.time}`;
+      document.getElementById("rItems").innerHTML = bill.items
+        .map((i) => `
+          <tr>
+            <td>${escapeHtml(i.name)}</td>
+            <td>${i.qty}</td>
+            <td>Rs. ${i.price * i.qty}</td>
+          </tr>
+        `)
+        .join("");
+
+      document.getElementById("rBreakdown").textContent =
+        bill.discountAmt > 0
+          ? `Subtotal: Rs. ${bill.subtotal} | Disc (${bill.discPct}%): -Rs. ${bill.discountAmt}`
+          : `Subtotal: Rs. ${bill.subtotal}`;
+      document.getElementById("rTotal").textContent = `Net Total: Rs. ${bill.total}`;
+      window.print();
+    }
+
+    function receiveUdharPayment(customerName) {
+      const currentBal = state.udhar[customerName] || 0;
+      if (currentBal <= 0) return;
+
+      const input = prompt(
+        `${customerName} ka baqaya udhar Rs. ${currentBal} hai.\nKitni raqam wasool hui?`,
+        currentBal
+      );
+      if (input === null) return;
+
+      const paid = parseFloat(input);
+      if (isNaN(paid) || paid <= 0) {
+        alert("Valid amount enter karein.");
+        return;
+      }
+
+      const remaining = Math.max(0, currentBal - paid);
+      if (remaining === 0) {
+        delete state.udhar[customerName];
+      } else {
+        state.udhar[customerName] = remaining;
+      }
+      saveState();
+    }
+
+    function renderUdharTable() {
+      const tbody = document.getElementById("udharTableBody");
+      const entries = Object.entries(state.udhar).filter(([, bal]) => bal > 0);
+
+      tbody.innerHTML = entries.length
+        ? entries
+            .map(([name, bal]) => `
+          <tr>
+            <td>${escapeHtml(name)}</td>
+            <td style="color: var(--warning); font-weight: 700;">Rs. ${bal}</td>
+            <td>
+              <button class="btn-success btn-sm" onclick="receiveUdharPayment('${escapeAttr(name)}')">
+                Receive Payment
+              </button>
+            </td>
+          </tr>
+        `)
+            .join("")
+        : `<tr><td colspan="3" style="color:var(--muted);">Koi baqaya udhar nahi hai.</td></tr>`;
+    }
+
+    function renderStatsAndHistory() {
+      const today = getTodayDateStr();
+      const todaySales = state.sales.filter((s) => s.date === today);
+      const todayTotal = todaySales.reduce((sum, s) => sum + s.total, 0);
+      const totalUdhar = Object.values(state.udhar).reduce((sum, v) => sum + v, 0);
+      const lowStockCount = state.products.filter((p) => p.stock <= 5).length;
+
+      document.getElementById("statTodaySales").textContent = `Rs. ${todayTotal}`;
+      document.getElementById("statTotalUdhar").textContent = `Rs. ${totalUdhar}`;
+      document.getElementById("statProducts").textContent = state.products.length;
+      document.getElementById("statLowStock").textContent = lowStockCount;
+
+      const historyBody = document.getElementById("salesHistoryBody");
+      const recent = state.sales.slice(0, 10);
+      historyBody.innerHTML = recent.length
+        ? recent
+            .map((s) => `
+          <tr>
+            <td>#${s.id}</td>
+            <td>${escapeHtml(s.customer)}</td>
+            <td>
+              <span class="${s.paymentType === "Udhar" ? "tag-udhar" : "tag-cash"}">
+                ${s.paymentType}
+              </span>
+            </td>
+            <td>Rs. ${s.total}</td>
+            <td><button class="btn-outline btn-sm" onclick="printBillById(${s.id})">Receipt</button></td>
+          </tr>
+        `)
+            .join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No bills recorded yet.</td></tr>`;
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dukaan-backup-v2-${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported.products) && Array.isArray(imported.sales)) {
+            state = {
+              ...state,
+              ...imported,
+              udhar: imported.udhar && typeof imported.udhar === "object" ? imported.udhar : {}
+            };
+            document.getElementById("shopName").value = state.shopName;
+            saveState();
+            alert("Backup restored successfully!");
+          } else {
+            alert("Invalid backup file.");
+          }
+        } catch {
+          alert("Could not read JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!confirm("Are you sure you want to delete all stock, udhar, and sales data?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { shopName: "My Dukaan", products: [], sales: [], udhar: {} };
+      cart = [];
+      document.getElementById("shopName").value = state.shopName;
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function renderAll() {
+      renderProducts();
+      renderCart();
+      renderUdharTable();
+      renderStatsAndHistory();
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
